@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>#PedrasLivres — Memorial do Convento</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Crimson+Pro:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --stone: #2a2420;
+    --blood: #8B1A1A;
+    --gold: #c9a84c;
+    --ash: #e8e2d5;
+    --smoke: #b0a898;
+    --dark: #1a1510;
+    --parchment: #f2ead8;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--dark); color: var(--ash); font-family: 'Crimson Pro', Georgia, serif; overflow-x: hidden; cursor: crosshair; }
+  body::before { content: ''; position: fixed; inset: 0; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E"); pointer-events: none; z-index: 999; opacity: 0.4; }
+
+  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; background: rgba(26,21,16,0.97); border-bottom: 1px solid #2a2420; backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: space-between; padding: 0 2rem; height: 56px; }
+  .nav-logo { font-family: 'Playfair Display', serif; font-style: italic; font-size: 1rem; color: var(--blood); text-decoration: none; }
+  .nav-links { display: flex; gap: 0; list-style: none; }
+  .nav-links li button { font-family: 'Space Mono', monospace; font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--smoke); background: none; border: none; cursor: pointer; padding: 0.5rem 1rem; transition: color 0.2s; display: block; }
+  .nav-links li button:hover, .nav-links li button.active { color: var(--gold); }
+
+  .page { display: none; padding-top: 56px; }
+  .page.active { display: block; }
+
+  .alert-banner { background: var(--blood); color: var(--parchment); text-align: center; padding: 0.75rem 1rem; font-family: 'Space Mono', monospace; font-size: 0.75rem; letter-spacing: 0.15em; overflow: hidden; white-space: nowrap; }
+  .marquee-text { display: inline-block; animation: marquee 25s linear infinite; }
+
+  #hero { min-height: calc(100vh - 56px); display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; overflow: hidden; padding: 4rem 2rem 3rem; background: radial-gradient(ellipse at 50% 70%, #3d1f0a 0%, var(--dark) 70%); }
+  .hero-stones { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(20,1fr); grid-template-rows: repeat(20,1fr); opacity: 0.07; pointer-events: none; }
+  .stone-cell { border: 0.5px solid #c9a84c; }
+  .hashtag { font-family: 'Space Mono', monospace; font-size: clamp(0.7rem,2vw,0.9rem); color: var(--gold); letter-spacing: 0.3em; text-transform: uppercase; margin-bottom: 1.5rem; animation: fadeUp 1s ease both; }
+  .hero-title { font-family: 'Playfair Display', serif; font-size: clamp(3rem,8vw,7rem); font-weight: 900; line-height: 0.9; text-align: center; color: var(--parchment); margin-bottom: 1rem; animation: fadeUp 1s ease 0.2s both; }
+  .hero-title em { color: var(--blood); font-style: italic; }
+  .hero-subtitle { font-family: 'Playfair Display', serif; font-style: italic; font-size: clamp(1rem,2.5vw,1.4rem); color: var(--smoke); max-width: 600px; text-align: center; line-height: 1.7; margin-bottom: 2.5rem; animation: fadeUp 1s ease 0.4s both; }
+  .hero-cta { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; animation: fadeUp 1s ease 0.6s both; }
+  .btn-primary { background: var(--blood); color: var(--parchment); border: none; padding: 0.85rem 2rem; font-family: 'Space Mono', monospace; font-size: 0.8rem; letter-spacing: 0.15em; cursor: pointer; text-decoration: none; display: inline-block; transition: all 0.3s; }
+  .btn-primary:hover { background: var(--parchment); color: var(--blood); transform: translateY(-2px); }
+  .btn-ghost { background: transparent; color: var(--smoke); border: 1px solid var(--smoke); padding: 0.85rem 2rem; font-family: 'Space Mono', monospace; font-size: 0.8rem; letter-spacing: 0.15em; cursor: pointer; text-decoration: none; display: inline-block; transition: all 0.3s; }
+  .btn-ghost:hover { color: var(--gold); border-color: var(--gold); transform: translateY(-2px); }
+  .scroll-hint { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; color: var(--smoke); font-family: 'Space Mono', monospace; font-size: 0.65rem; letter-spacing: 0.2em; margin-top: 2.5rem; animation: fadeUp 1s ease 1s both; }
+  .scroll-line { width: 1px; height: 40px; background: var(--smoke); animation: scrollDown 2s ease infinite; }
+
+  #counter-section { padding: 5rem 2rem; background: var(--stone); text-align: center; }
+  .counter-label { font-family: 'Space Mono', monospace; font-size: 0.7rem; letter-spacing: 0.3em; color: var(--gold); text-transform: uppercase; margin-bottom: 1rem; }
+  .counter-number { font-family: 'Playfair Display', serif; font-size: clamp(4rem,12vw,10rem); font-weight: 900; color: var(--blood); line-height: 1; margin-bottom: 0.5rem; display: block; }
+  .counter-desc { font-family: 'Crimson Pro', serif; font-style: italic; font-size: 1.2rem; color: var(--smoke); max-width: 500px; margin: 0 auto 1.5rem; line-height: 1.6; }
+  .counter-source { font-family: 'Space Mono', monospace; font-size: 0.65rem; color: #666; letter-spacing: 0.1em; }
+
+  .section-eyebrow { font-family: 'Space Mono', monospace; font-size: 0.7rem; letter-spacing: 0.3em; color: var(--gold); text-transform: uppercase; margin-bottom: 1.5rem; display: block; }
+  .section-title { font-family: 'Playfair Display', serif; font-size: clamp(2rem,5vw,3.5rem); font-weight: 700; color: var(--parchment); line-height: 1.1; margin-bottom: 3rem; }
+
+  #vozes { padding: 6rem 2rem; max-width: 900px; margin: 0 auto; }
+  .quote-card { border-left: 3px solid var(--blood); padding: 1.5rem 2rem; margin-bottom: 2.5rem; background: rgba(42,36,32,0.5); transition: all 0.3s; }
+  .quote-card:hover { border-left-color: var(--gold); background: rgba(42,36,32,0.8); transform: translateX(6px); }
+  .quote-text-1318 { font-family: 'Playfair Display', serif; font-style: italic; font-size: 1.3rem; line-height: 1.7; color: var(--parchment); margin-bottom: 0.75rem; }
+  .quote-speaker { font-family: 'Space Mono', monospace; font-size: 0.7rem; letter-spacing: 0.15em; color: var(--gold); text-transform: uppercase; }
+  .quote-modern { font-family: 'Space Mono', monospace; font-size: 0.85rem; color: var(--smoke); padding: 0.5rem 0; border-top: 1px solid #333; margin-top: 0.75rem; letter-spacing: 0.03em; }
+  .quote-modern::before { content: '-> Hoje: '; color: var(--gold); }
+
+  #timeline { padding: 6rem 2rem; background: linear-gradient(180deg, var(--dark) 0%, var(--stone) 100%); }
+  .timeline-inner { max-width: 800px; margin: 0 auto; }
+  .timeline-item { display: grid; grid-template-columns: 100px 1fr; gap: 2rem; margin-bottom: 3rem; opacity: 0; transform: translateY(20px); transition: all 0.6s ease; }
+  .timeline-item.visible { opacity: 1; transform: translateY(0); }
+  .timeline-year { font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 900; color: var(--blood); text-align: right; padding-top: 0.25rem; border-right: 2px solid var(--blood); padding-right: 1.5rem; }
+  .timeline-content h3 { font-family: 'Playfair Display', serif; font-size: 1.2rem; color: var(--parchment); margin-bottom: 0.5rem; }
+  .timeline-content p { font-size: 1rem; color: var(--smoke); line-height: 1.7; }
+  .timeline-tag { display: inline-block; background: var(--blood); color: var(--parchment); font-family: 'Space Mono', monospace; font-size: 0.6rem; letter-spacing: 0.15em; padding: 0.25rem 0.6rem; margin-top: 0.5rem; text-transform: uppercase; }
+
+  #protesto { padding: 6rem 2rem; background: var(--blood); position: relative; overflow: hidden; text-align: center; }
+  #protesto::before { content: 'TRABALHO DIGNO TRABALHO DIGNO TRABALHO DIGNO TRABALHO DIGNO'; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%) rotate(-15deg); font-family: 'Playfair Display', serif; font-size: clamp(3rem,8vw,7rem); font-weight: 900; color: rgba(255,255,255,0.04); white-space: nowrap; pointer-events: none; }
+  .protesto-inner { max-width: 700px; margin: 0 auto; position: relative; z-index: 1; }
+  .protesto-title { font-family: 'Playfair Display', serif; font-size: clamp(2.5rem,7vw,5rem); font-weight: 900; color: var(--parchment); line-height: 1; margin-bottom: 1.5rem; }
+  .protesto-body { font-family: 'Crimson Pro', serif; font-size: 1.2rem; line-height: 1.8; color: rgba(242,234,216,0.9); margin-bottom: 2rem; }
+  .direito-badge { display: inline-flex; align-items: center; gap: 0.75rem; background: var(--parchment); color: var(--blood); padding: 0.75rem 1.5rem; font-family: 'Space Mono', monospace; font-size: 0.75rem; letter-spacing: 0.1em; font-weight: 700; text-transform: uppercase; margin-bottom: 2rem; }
+  .direito-badge .article { font-size: 1.5rem; font-family: 'Playfair Display', serif; font-weight: 900; }
+
+  #redes { padding: 6rem 2rem; max-width: 700px; margin: 0 auto; }
+  .feed-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 1px solid #333; }
+  .feed-icon { width: 32px; height: 32px; background: var(--blood); display: flex; align-items: center; justify-content: center; font-family: 'Space Mono', monospace; font-size: 0.75rem; font-weight: 700; color: var(--parchment); flex-shrink: 0; }
+  .feed-title { font-family: 'Space Mono', monospace; font-size: 0.75rem; letter-spacing: 0.2em; color: var(--gold); text-transform: uppercase; }
+  .post { background: rgba(42,36,32,0.6); border: 1px solid #2e2820; padding: 1.25rem 1.5rem; margin-bottom: 1.25rem; transition: all 0.3s; position: relative; overflow: hidden; }
+  .post:hover { border-color: #555; background: rgba(42,36,32,0.9); }
+  .post-header { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem; }
+  .avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--stone); border: 1px solid #444; display: flex; align-items: center; justify-content: center; font-family: 'Playfair Display', serif; font-size: 0.85rem; color: var(--gold); font-weight: 700; flex-shrink: 0; }
+  .post-meta { flex: 1; }
+  .post-name { font-family: 'Space Mono', monospace; font-size: 0.75rem; color: var(--parchment); font-weight: 700; display: block; }
+  .post-handle { font-family: 'Space Mono', monospace; font-size: 0.65rem; color: #666; display: block; }
+  .post-time { font-family: 'Space Mono', monospace; font-size: 0.6rem; color: #555; }
+  .post-body { font-family: 'Crimson Pro', serif; font-size: 1.05rem; line-height: 1.6; color: var(--ash); margin-bottom: 0.75rem; }
+  .post-hashtags { font-family: 'Space Mono', monospace; font-size: 0.7rem; color: var(--gold); letter-spacing: 0.05em; margin-bottom: 0.75rem; }
+  .post-actions { display: flex; gap: 1.5rem; padding-top: 0.75rem; border-top: 1px solid #2a2420; }
+  .action-btn { font-family: 'Space Mono', monospace; font-size: 0.65rem; color: #666; background: none; border: none; cursor: pointer; letter-spacing: 0.1em; display: flex; align-items: center; gap: 0.35rem; transition: color 0.2s; padding: 0; }
+  .action-btn:hover { color: var(--gold); }
+  .action-btn.liked { color: var(--blood); }
+  .post-pinned::after { content: 'DESTACADO'; position: absolute; top: 0.75rem; right: 0.75rem; background: var(--gold); color: var(--dark); font-family: 'Space Mono', monospace; font-size: 0.55rem; letter-spacing: 0.15em; padding: 0.2rem 0.5rem; font-weight: 700; }
+
+  #manifesto { padding: 8rem 2rem; max-width: 700px; margin: 0 auto; text-align: center; }
+  .manifesto-quote { font-family: 'Playfair Display', serif; font-style: italic; font-size: clamp(1.5rem,4vw,2.5rem); line-height: 1.4; color: var(--parchment); margin-bottom: 1rem; }
+  .manifesto-attr { font-family: 'Space Mono', monospace; font-size: 0.7rem; letter-spacing: 0.2em; color: var(--gold); text-transform: uppercase; margin-bottom: 3rem; }
+  .manifesto-body { font-family: 'Crimson Pro', serif; font-size: 1.15rem; line-height: 1.9; color: var(--smoke); text-align: left; margin-bottom: 2rem; }
+  .manifesto-body strong { color: var(--parchment); font-weight: 600; }
+
+  #assinar { padding: 6rem 2rem; background: var(--stone); text-align: center; min-height: 100vh; }
+  .sign-form { max-width: 500px; margin: 2rem auto 0; display: flex; flex-direction: column; gap: 1rem; }
+  .sign-input { background: rgba(0,0,0,0.4); border: 1px solid #444; color: var(--ash); padding: 0.9rem 1.2rem; font-family: 'Crimson Pro', serif; font-size: 1rem; width: 100%; outline: none; transition: border-color 0.2s; }
+  .sign-input:focus { border-color: var(--gold); }
+  .sign-input::placeholder { color: #666; font-style: italic; }
+  .sign-count { font-family: 'Space Mono', monospace; font-size: 0.7rem; letter-spacing: 0.15em; color: #666; margin-top: 1rem; }
+  .sign-count span { color: var(--gold); font-size: 0.9rem; }
+  .sig-item { padding: 0.75rem 1rem; border: 1px solid #2a2420; margin-bottom: 0.5rem; display: flex; justify-content: space-between; align-items: center; background: rgba(42,36,32,0.4); }
+  .sig-name { font-family: 'Crimson Pro', serif; font-size: 1rem; color: var(--parchment); }
+  .sig-meta { font-family: 'Space Mono', monospace; font-size: 0.65rem; color: #666; }
+
+  /* NOTICIAS */
+  .noticias-header { padding: 4rem 2rem 2rem; background: radial-gradient(ellipse at 50% 0%, #3d1f0a 0%, var(--dark) 60%); text-align: center; }
+  .noticias-layout { max-width: 1100px; margin: 0 auto; padding: 3rem 2rem 4rem; display: flex; flex-direction: column; gap: 3rem; }
+  .noticia-destaque { display: grid; grid-template-columns: 1fr 1fr; background: rgba(42,36,32,0.6); border: 1px solid #2e2820; overflow: hidden; transition: border-color 0.3s; }
+  .noticia-destaque:hover { border-color: var(--gold); }
+  .noticia-destaque .nd-img { min-height: 280px; display: flex; align-items: center; justify-content: center; font-size: 5rem; position: relative; }
+  .noticia-destaque .nd-body { padding: 2rem 2.5rem; display: flex; flex-direction: column; justify-content: center; }
+  .noticia-destaque .nd-body .noticia-title { font-size: 1.5rem; }
+  .noticia-destaque .nd-body .noticia-text { font-size: 1rem; }
+  .noticias-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2rem; }
+  .noticia-card { background: rgba(42,36,32,0.5); border: 1px solid #2e2820; overflow: hidden; transition: all 0.3s; display: flex; flex-direction: column; }
+  .noticia-card:hover { border-color: var(--gold); transform: translateY(-4px); }
+  .noticia-img { width: 100%; height: 160px; display: flex; align-items: center; justify-content: center; font-size: 3.5rem; position: relative; overflow: hidden; flex-shrink: 0; }
+  .noticia-tag { position: absolute; top: 0.75rem; left: 0.75rem; background: var(--blood); color: var(--parchment); font-family: 'Space Mono', monospace; font-size: 0.55rem; letter-spacing: 0.15em; padding: 0.2rem 0.6rem; text-transform: uppercase; }
+  .noticia-body { padding: 1.25rem 1.5rem; flex: 1; display: flex; flex-direction: column; }
+  .noticia-date { font-family: 'Space Mono', monospace; font-size: 0.6rem; color: var(--gold); letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 0.5rem; }
+  .noticia-title { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700; color: var(--parchment); line-height: 1.3; margin-bottom: 0.75rem; }
+  .noticia-text { font-family: 'Crimson Pro', serif; font-size: 0.95rem; color: var(--smoke); line-height: 1.65; flex: 1; margin-bottom: 1rem; }
+  .noticia-actions { display: flex; gap: 1.5rem; padding-top: 0.75rem; border-top: 1px solid #2a2420; margin-top: auto; }
+  .noticia-action-btn { font-family: 'Space Mono', monospace; font-size: 0.65rem; color: #666; background: none; border: none; cursor: pointer; letter-spacing: 0.1em; display: flex; align-items: center; gap: 0.35rem; transition: color 0.2s; padding: 0; }
+  .noticia-action-btn:hover { color: var(--gold); }
+  .noticia-action-btn.liked { color: var(--blood); }
+  .comment-box { display: none; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #2a2420; }
+  .comment-box.open { display: block; }
+  .comment-input { width: 100%; background: rgba(0,0,0,0.3); border: 1px solid #444; color: var(--ash); padding: 0.5rem 0.75rem; font-family: 'Crimson Pro', serif; font-size: 0.9rem; outline: none; resize: none; transition: border-color 0.2s; }
+  .comment-input:focus { border-color: var(--gold); }
+  .comment-submit { margin-top: 0.5rem; background: var(--blood); color: var(--parchment); border: none; padding: 0.4rem 1rem; font-family: 'Space Mono', monospace; font-size: 0.6rem; letter-spacing: 0.1em; cursor: pointer; transition: all 0.2s; }
+  .comment-submit:hover { background: var(--gold); color: var(--dark); }
+  .comments-list { margin-top: 0.75rem; }
+  .comment-item { padding: 0.4rem 0; border-bottom: 1px solid #2a2420; font-family: 'Crimson Pro', serif; font-size: 0.85rem; color: var(--smoke); }
+  .comment-item strong { color: var(--gold); font-family: 'Space Mono', monospace; font-size: 0.6rem; }
+
+  /* FONTES */
+  .fontes-page-header { padding: 4rem 2rem 2rem; background: radial-gradient(ellipse at 50% 0%, #1a2510 0%, var(--dark) 60%); text-align: center; }
+  .fontes-page-body { max-width: 860px; margin: 0 auto; padding: 3rem 2rem 5rem; }
+  .fonte-item { padding: 1.5rem 1.75rem; border-left: 3px solid var(--gold); margin-bottom: 2rem; background: rgba(42,36,32,0.35); transition: background 0.3s, border-color 0.3s; }
+  .fonte-item:hover { background: rgba(42,36,32,0.7); border-left-color: var(--blood); }
+  .fonte-tipo { font-family: 'Space Mono', monospace; font-size: 0.6rem; letter-spacing: 0.2em; color: var(--gold); text-transform: uppercase; margin-bottom: 0.35rem; }
+  .fonte-titulo { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--parchment); margin-bottom: 0.5rem; line-height: 1.35; }
+  .fonte-desc { font-family: 'Crimson Pro', serif; font-size: 0.97rem; color: var(--smoke); line-height: 1.65; }
+  .fonte-desc a { color: var(--gold); text-decoration: none; word-break: break-all; }
+  .fonte-desc a:hover { color: var(--parchment); text-decoration: underline; }
+
+  /* SOBRE */
+  .sobre-page-header { padding: 4rem 2rem 2rem; background: radial-gradient(ellipse at 50% 0%, #0a1a2a 0%, var(--dark) 60%); text-align: center; }
+  .sobre-page-body { max-width: 860px; margin: 0 auto; padding: 3rem 2rem 5rem; }
+  .sobre-projeto { padding: 2rem 2.5rem; border: 1px solid #2e2820; background: rgba(42,36,32,0.4); margin-bottom: 3rem; }
+  .sobre-projeto p { font-family: 'Crimson Pro', serif; font-size: 1.05rem; color: var(--smoke); line-height: 1.85; }
+  .sobre-projeto p strong { color: var(--parchment); }
+  .equipa-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; margin-bottom: 3rem; }
+  .membro-card { background: rgba(42,36,32,0.5); border: 1px solid #2e2820; padding: 1.75rem 2rem; transition: all 0.3s; }
+  .membro-card:hover { border-color: var(--gold); background: rgba(42,36,32,0.8); transform: translateY(-3px); }
+  .membro-avatar { width: 52px; height: 52px; border-radius: 50%; background: var(--blood); display: flex; align-items: center; justify-content: center; font-family: 'Playfair Display', serif; font-size: 1.2rem; color: var(--parchment); font-weight: 900; margin-bottom: 1rem; border: 2px solid rgba(201,168,76,0.3); }
+  .membro-nome { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700; color: var(--parchment); margin-bottom: 0.35rem; }
+  .membro-papel { font-family: 'Space Mono', monospace; font-size: 0.62rem; letter-spacing: 0.18em; color: var(--gold); text-transform: uppercase; margin-bottom: 0.75rem; }
+  .membro-desc { font-family: 'Crimson Pro', serif; font-size: 0.95rem; color: var(--smoke); line-height: 1.6; }
+  .escola-box { padding: 2rem 2.5rem; border: 1px solid #2e2820; background: rgba(42,36,32,0.35); text-align: center; }
+  .escola-box .section-eyebrow { display: block; margin-bottom: 1rem; }
+  .escola-nome { font-family: 'Playfair Display', serif; font-size: 1.2rem; color: var(--parchment); margin-bottom: 0.5rem; }
+  .escola-ano { font-family: 'Space Mono', monospace; font-size: 0.65rem; color: #555; letter-spacing: 0.15em; }
+
+  footer { padding: 3rem 2rem; background: var(--dark); border-top: 1px solid #2a2420; text-align: center; }
+  .footer-logo { font-family: 'Playfair Display', serif; font-size: 1.2rem; color: var(--blood); font-style: italic; margin-bottom: 0.5rem; }
+  .footer-info { font-family: 'Space Mono', monospace; font-size: 0.6rem; color: #444; letter-spacing: 0.15em; line-height: 1.8; }
+
+  @keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes scrollDown { 0%,100% { transform:scaleY(0); transform-origin:top; } 50% { transform:scaleY(1); transform-origin:top; } }
+  @keyframes marquee { 0% { transform:translateX(0); } 100% { transform:translateX(-50%); } }
+
+  @media (max-width:700px) {
+    .noticia-destaque { grid-template-columns: 1fr; }
+    .noticia-destaque .nd-img { min-height: 180px; }
+    .noticias-grid-2 { grid-template-columns: 1fr; }
+    .equipa-grid { grid-template-columns: 1fr; }
+    .timeline-item { grid-template-columns: 70px 1fr; gap: 1rem; }
+    .timeline-year { font-size: 1rem; padding-right: 0.75rem; }
+    .nav-logo { font-size: 0.85rem; }
+    .nav-links li button { padding: 0.5rem 0.6rem; font-size: 0.55rem; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="#" onclick="showPage('inicio'); return false;">Memorial do Convento</a>
+  <ul class="nav-links">
+    <li><button onclick="showPage('inicio')" class="active" id="nav-inicio">INICIO</button></li>
+    <li><button onclick="showPage('peticao')" id="nav-peticao">PETICAO</button></li>
+    <li><button onclick="showPage('noticias')" id="nav-noticias">NOTICIAS</button></li>
+    <li><button onclick="showPage('fontes')" id="nav-fontes">FONTES</button></li>
+    <li><button onclick="showPage('sobre')" id="nav-sobre">SOBRE</button></li>
+  </ul>
+</nav>
+
+<!-- INICIO -->
+<div id="page-inicio" class="page active">
+  <div class="alert-banner">
+    <span class="marquee-text">
+      #PedrasLivres &nbsp;·&nbsp; O trabalho forcado e escravidao &nbsp;·&nbsp; Art. 23.o DUDH: direito ao trabalho digno &nbsp;·&nbsp; Baltasar Sete-Sois nunca foi pago &nbsp;·&nbsp; #LiberdadeLaboral &nbsp;·&nbsp; #MemorialDoConvento &nbsp;·&nbsp;
+      #PedrasLivres &nbsp;·&nbsp; O trabalho forcado e escravidao &nbsp;·&nbsp; Art. 23.o DUDH: direito ao trabalho digno &nbsp;·&nbsp; Baltasar Sete-Sois nunca foi pago &nbsp;·&nbsp; #LiberdadeLaboral &nbsp;·&nbsp; #MemorialDoConvento &nbsp;·&nbsp;
+    </span>
+  </div>
+  <section id="hero">
+    <div class="hero-stones" id="stones-grid"></div>
+    <p class="hashtag">#PedrasLivres — Liberdade Laboral</p>
+    <h1 class="hero-title">Quem <em>carregou</em><br>as pedras?</h1>
+    <p class="hero-subtitle">O Convento de Mafra foi erguido com trabalho forçado. O povo não recebeu salário, não teve escolha, não teve voz. Em 2026, exigimos o que lhes foi roubado: liberdade laboral.</p>
+    <div class="hero-cta">
+      <button class="btn-primary" onclick="document.getElementById('manifesto').scrollIntoView({behavior:'smooth'})">LER O MANIFESTO</button>
+      <button class="btn-ghost" onclick="showPage('peticao')">ASSINAR A PETICAO</button>
+    </div>
+    <div class="scroll-hint"><span>DESCER</span><div class="scroll-line"></div></div>
+  </section>
+
+  <section id="counter-section">
+    <p class="counter-label">Estimativa histórica — obras de Mafra (1717–1730)</p>
+    <span class="counter-number" id="counter">0</span>
+    <p class="counter-desc">trabalhadores forçados a construir um convento sem salário justo,<br>sem direitos laborais, sem liberdade de recusar.</p>
+    <p class="counter-source">Fonte: José Saramago, <em>Memorial do Convento</em> (1982) · registos históricos do século XVIII</p>
+  </section>
+
+  <section id="vozes">
+    <span class="section-eyebrow">Vozes do povo — ontem e hoje</span>
+    <h2 class="section-title">Eles trabalharam.<br>Nós lembramos.</h2>
+    <div class="quote-card">
+      <p class="quote-text-1318">"Sete mil homens para levantar uma pedra, e se fosse preciso levantariam o mundo."</p>
+      <span class="quote-speaker">José Saramago — Memorial do Convento, 1982</span>
+      <p class="quote-modern">Sete mil trabalhadores sem salário, sem contrato, sem escolha. O Art. 23.º da DUDH proíbe isso — nasceu tarde demais para eles.</p>
+    </div>
+    <div class="quote-card">
+      <p class="quote-text-1318">"O rei quer ver o convento, e o convento há-de ser visto."</p>
+      <span class="quote-speaker">Voz do poder — paráfrase da obra</span>
+      <p class="quote-modern">Hoje chamamos-lhe "obras públicas". O povo continua a pagar com o seu tempo, corpo e dignidade, sem remuneração justa.</p>
+    </div>
+    <div class="quote-card">
+      <p class="quote-text-1318">"Blimunda recolhia vontades porque as vontades não podiam morrer com os corpos."</p>
+      <span class="quote-speaker">Narrador — Memorial do Convento</span>
+      <p class="quote-modern">A vontade de trabalhar com dignidade não morre. Esta campanha é a nossa forma de a preservar.</p>
+    </div>
+    <div class="quote-card">
+      <p class="quote-text-1318">"Artigo 23.º — Todo o ser humano tem direito ao trabalho, à livre escolha do emprego, a condições justas e favoráveis de trabalho e à proteção contra o desemprego."</p>
+      <span class="quote-speaker">Declaração Universal dos Direitos Humanos, 1948</span>
+      <p class="quote-modern">Proclamado 218 anos depois de Mafra começar. Os construtores nunca beneficiaram deste direito.</p>
+    </div>
+  </section>
+
+  <section id="timeline">
+    <div class="timeline-inner">
+      <span class="section-eyebrow" style="display:block;margin-bottom:1.5rem;">Da pedra ao pixel</span>
+      <h2 class="section-title" style="margin-bottom:3rem;">Uma exploração que<br>atravessa séculos.</h2>
+      <div class="timeline-item">
+        <div class="timeline-year">1717</div>
+        <div class="timeline-content"><h3>Início das obras de Mafra</h3><p>D. João V ordena a construção. Trabalhadores são recrutados compulsoriamente sem remuneração justa, de todo o reino.</p><span class="timeline-tag">trabalho forçado</span></div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">1730</div>
+        <div class="timeline-content"><h3>Conclusão do Convento</h3><p>O convento é inaugurado. Os construtores regressam a casa sem pagamento, sem reconhecimento, sem nada que lhes pertencesse.</p><span class="timeline-tag">exploração</span></div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">1948</div>
+        <div class="timeline-content"><h3>Declaração Universal dos Direitos Humanos</h3><p>O Artigo 23.º consagra o direito ao trabalho digno e à remuneração justa. Dois séculos tarde para os construtores de Mafra.</p><span class="timeline-tag">esperança</span></div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">1982</div>
+        <div class="timeline-content"><h3>José Saramago publica o Memorial</h3><p>O romance dá voz ao povo anónimo. Baltasar e Blimunda tornam-se símbolos da exploração laboral e da resistência do povo.</p><span class="timeline-tag">memória</span></div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-year">Hoje</div>
+        <div class="timeline-content"><h3>A luta continua — em formato digital</h3><p>A campanha #PedrasLivres denuncia a exploração laboral histórica e os padrões que ainda se repetem no presente.</p><span class="timeline-tag">resistência</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="protesto">
+    <div class="protesto-inner">
+      <div class="direito-badge"><span class="article">Art. 23.º</span><span>DUDH — Direito ao Trabalho Digno</span></div>
+      <h2 class="protesto-title">Trabalho digno<br>não é luxo.</h2>
+      <p class="protesto-body">O povo que ergueu o Convento de Mafra não escolheu estar ali. Foram arrancados das suas vidas, forçados a trabalhar sem salário justo, sem condições, sem direitos laborais. A sua liberdade laboral foi confiscada em nome da glória de um rei. Isso é exploração — seja em 1717 ou em 2026.</p>
+      <button class="btn-primary" onclick="showPage('peticao')" style="background:var(--parchment);color:var(--blood);">JUNTAR A LUTA</button>
+    </div>
+  </section>
+
+  <section id="redes">
+    <div class="feed-header">
+      <div class="feed-icon">X</div>
+      <div>
+        <p class="feed-title">Feed — #PedrasLivres</p>
+        <p style="font-family:'Space Mono',monospace;font-size:0.6rem;color:#555;letter-spacing:0.1em;margin-top:0.25rem;">Se estes personagens vivessem hoje, o que diriam?</p>
+      </div>
+    </div>
+    <div class="post post-pinned">
+      <div class="post-header">
+        <div class="avatar">B</div>
+        <div class="post-meta"><span class="post-name">Baltasar Sete-Sóis</span><span class="post-handle">@setesois_mafra · Veterano. Operário. Ex-soldado.</span></div>
+        <span class="post-time">hoje, 09:17</span>
+      </div>
+      <p class="post-body">Perdi a mão na guerra pelo rei. Depois perdi anos a erguer o convento dele sem receber nada. "Serviço ao reino" chamam. Eu chamo ao que é: <strong>roubo do meu trabalho e da minha liberdade laboral.</strong></p>
+      <p class="post-hashtags">#PedrasLivres #TrabalhoDigno #LiberdadeLaboral</p>
+      <div class="post-actions">
+        <button class="action-btn liked" onclick="likePost(this,'14.2K')">♥ 14.2K</button>
+        <button class="action-btn" onclick="this.textContent='↺ 5.1K'">↺ 3.8K</button>
+        <button class="action-btn">◆ 847</button>
+      </div>
+    </div>
+    <div class="post">
+      <div class="post-header">
+        <div class="avatar">Bl</div>
+        <div class="post-meta"><span class="post-name">Blimunda Sete-Luas</span><span class="post-handle">@blimundaolhos · Vejo o que os outros não veem.</span></div>
+        <span class="post-time">hoje, 11:03</span>
+      </div>
+      <p class="post-body">Via as vontades dos homens a morrer nas obras. Não de fome — de resignação. De saber que o seu trabalho não lhes pertencia. Liberdade laboral é poder dizer não. Eles nunca puderam.</p>
+      <p class="post-hashtags">#TrabalhoForçado #PedrasLivres #DUDH</p>
+      <div class="post-actions">
+        <button class="action-btn" onclick="likePost(this,'9.7K')">♥ 9.7K</button>
+        <button class="action-btn">↺ 2.1K</button>
+        <button class="action-btn">◆ 412</button>
+      </div>
+    </div>
+    <div class="post">
+      <div class="post-header">
+        <div class="avatar">?</div>
+        <div class="post-meta"><span class="post-name">Trabalhador Anónimo de Mafra</span><span class="post-handle">@semrosto_semhistoria · Somos 40000.</span></div>
+        <span class="post-time">hoje, 14:44</span>
+      </div>
+      <p class="post-body">Não tenho nome no livro. Mas estive lá. Trabalhei. Sofri. O convento existe. O meu salário, não.<br><br>Art. 23.º DUDH: "Toda a pessoa tem direito a uma remuneração justa." Onde estava a minha?</p>
+      <p class="post-hashtags">#NãoSomosPedras #PedrasLivres #TrabalhoDigno</p>
+      <div class="post-actions">
+        <button class="action-btn" onclick="likePost(this,'22.1K')">♥ 19.4K</button>
+        <button class="action-btn">↺ 8.7K</button>
+        <button class="action-btn">◆ 2.1K</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="manifesto">
+    <p class="manifesto-quote">"O que a história esconde, a arte revela."</p>
+    <p class="manifesto-attr">Manifesto #PedrasLivres — 2026</p>
+    <div class="manifesto-body">
+      <p>O <strong>Memorial do Convento</strong> de José Saramago não é apenas um romance histórico. É um ato de justiça tardio — uma homenagem ao povo anónimo que construiu Mafra com as suas mãos, costas e vidas, sem receber o que merecia.</p>
+      <br>
+      <p><strong>A liberdade laboral</strong> — consagrada no Artigo 23.º da Declaração Universal dos Direitos Humanos — foi violada de forma sistemática. Milhares de trabalhadores foram recrutados à força, sem salário digno, sem escolha, sem proteção. O seu trabalho foi confiscado pelo Estado e pela Igreja.</p>
+      <br>
+      <p>Hoje, a campanha <strong>#PedrasLivres</strong> existe para que não esqueçamos. Trabalho forçado é escravidão — seja em 1717 ou em 2026. A liberdade laboral é um direito humano. E a memória é a nossa resistência.</p>
+    </div>
+  </section>
+
+  <footer>
+    <p class="footer-logo">Memorial do Convento</p>
+    <p class="footer-info">Projeto académico — Trabalho de Grupo<br>©2026 — Escola Secundária Marques Castilho<br><br>#PedrasLivres · #TrabalhoDigno · #LiberdadeLaboral</p>
+  </footer>
+</div>
+
+<!-- PETICAO -->
+<div id="page-peticao" class="page">
+  <section id="assinar">
+    <span class="section-eyebrow" style="display:block;margin-bottom:1rem;">Petição Digital</span>
+    <h2 class="section-title" style="margin-bottom:0.5rem;">A tua voz<br>conta.</h2>
+    <p style="font-family:'Crimson Pro',serif;font-style:italic;color:var(--smoke);font-size:1.1rem;margin-bottom:0;">Assina o manifesto pela liberdade laboral e junta o teu nome às vozes que a história apagou.</p>
+    <div class="sign-form">
+      <input type="text" class="sign-input" placeholder="O teu nome" id="sign-name">
+      <input type="text" class="sign-input" placeholder="A tua cidade" id="sign-city">
+      <button class="btn-primary" onclick="signPetition()" style="font-size:0.75rem;padding:1rem 2rem;">ASSINAR O MANIFESTO</button>
+      <p class="sign-count" id="sign-count"><span id="signer-count">7.214</span> pessoas já assinaram</p>
+    </div>
+    <div id="signatures-list" style="max-width:500px;margin:2rem auto 0;"></div>
+  </section>
+  <footer>
+    <p class="footer-logo">Memorial do Convento</p>
+    <p class="footer-info">Projeto académico — Trabalho de Grupo<br>©2026 — Escola Secundária Marques Castilho<br><br>#PedrasLivres · #TrabalhoDigno · #LiberdadeLaboral</p>
+  </footer>
+</div>
+
+<!-- NOTICIAS -->
+<div id="page-noticias" class="page">
+  <div class="noticias-header">
+    <span class="section-eyebrow" style="display:block;margin-bottom:1rem;">Arquivo de memória</span>
+    <h2 class="section-title">Do passado ao presente.<br>A luta não parou.</h2>
+    <p style="font-family:'Crimson Pro',serif;font-style:italic;color:var(--smoke);font-size:1.1rem;max-width:600px;margin:0 auto;line-height:1.7;">Notícias do <em>Memorial do Convento</em> (século XVIII) e notícias reais de 2026 — misturadas para mostrar que a história se repete.</p>
+  </div>
+
+  <div class="noticias-layout">
+
+    <!-- DESTAQUE 1: Greve Geral 2026 -->
+    <div class="noticia-destaque">
+      <div class="nd-img" style="background:linear-gradient(135deg,#2a0a0a,#4a1a1a);">📢<span class="noticia-tag">Greve Geral · 2026</span></div>
+      <div class="nd-body noticia-body">
+        <p class="noticia-date">1 maio 2026 · Lisboa · Renascença / Público</p>
+        <h3 class="noticia-title">CGTP convoca greve geral para 3 de junho — "maior ataque de sempre aos direitos laborais"</h3>
+        <p class="noticia-text">No Dia do Trabalhador, a CGTP confirmou a convocação de uma greve geral nacional para 3 de junho de 2026. O secretário-geral Tiago Oliveira acusou o Governo de promover "um dos maiores ataques de sempre" aos direitos laborais. A Fenprof e a FNAM já anunciaram adesão.<br><br><em>O direito à greve — que os construtores de Mafra nunca tiveram — é hoje uma batalha em aberto em Portugal.</em></p>
+        <div style="margin-top:0.75rem;padding:0.5rem 0.75rem;background:rgba(139,26,26,0.15);border-left:2px solid var(--blood);font-family:'Space Mono',monospace;font-size:0.62rem;color:var(--smoke);">Fonte: Renascença, 1 mai. 2026 · Público, 1 mai. 2026</div>
+        <div class="noticia-actions" style="margin-top:0.75rem;">
+          <button class="noticia-action-btn" onclick="likeNoticia(this,'9.4K')">♥ 9.4K</button>
+          <button class="noticia-action-btn" onclick="toggleComment(this)">💬 Comentar</button>
+        </div>
+        <div class="comment-box"><textarea class="comment-input" rows="2" placeholder="O teu comentário..."></textarea><button class="comment-submit" onclick="submitComment(this)">PUBLICAR</button><div class="comments-list"></div></div>
+      </div>
+    </div>
+
+    <!-- GRELHA: Revolta 1718 + Salário Mínimo 2026 -->
+    <div class="noticias-grid-2">
+      <div class="noticia-card">
+        <div class="noticia-img" style="background:linear-gradient(135deg,#1a0a0a,#3d1a1a);">✊<span class="noticia-tag">Revolta · 1718</span></div>
+        <div class="noticia-body">
+          <p class="noticia-date">1718 · Mafra, Portugal · Memorial do Convento</p>
+          <h3 class="noticia-title">Trabalhadores de Mafra paralisam obras — repressão imediata</h3>
+          <p class="noticia-text">Dezenas de operários pararam as obras do Convento Real durante dois dias, exigindo pão e descanso. A resposta do encarregado real foi chicotadas e trabalho dobrado. Nenhum nome ficou registado.<br><br><em>Saramago descreve revoltas abafadas pela força e pela fome. "Sete mil homens para levantar uma pedra" — sem salário, sem escolha.</em></p>
+          <div class="noticia-actions">
+            <button class="noticia-action-btn" onclick="likeNoticia(this,'2.3K')">♥ 2.3K</button>
+            <button class="noticia-action-btn" onclick="toggleComment(this)">💬 Comentar</button>
+          </div>
+          <div class="comment-box"><textarea class="comment-input" rows="2" placeholder="O teu comentário..."></textarea><button class="comment-submit" onclick="submitComment(this)">PUBLICAR</button><div class="comments-list"></div></div>
+        </div>
+      </div>
+      <div class="noticia-card">
+        <div class="noticia-img" style="background:linear-gradient(135deg,#0a1a0a,#152a10);">💶<span class="noticia-tag">Salário Mínimo · 2026</span></div>
+        <div class="noticia-body">
+          <p class="noticia-date">1 jan. 2026 · Portugal · Euronews / Santander</p>
+          <h3 class="noticia-title">Salário mínimo sobe para 920€ — mas quase 4 em cada 10 jovens continuam precários</h3>
+          <p class="noticia-text">Desde 1 de janeiro de 2026, o salário mínimo nacional é de 920 euros brutos. Contudo, quase 40% dos menores de 30 anos têm contratos temporários — Portugal é o 4.º país da UE com mais trabalho precário jovem.<br><br><em>Em 1717, os construtores de Mafra recebiam zero. Em 2026, 920€ mínimos — mas a precariedade persiste.</em></p>
+          <div style="margin-top:0.5rem;padding:0.4rem 0.6rem;background:rgba(139,26,26,0.12);border-left:2px solid var(--blood);font-family:'Space Mono',monospace;font-size:0.6rem;color:var(--smoke);">Fonte: Euronews, dez. 2025 · ECO, 1 mai. 2026</div>
+          <div class="noticia-actions">
+            <button class="noticia-action-btn" onclick="likeNoticia(this,'5.1K')">♥ 5.1K</button>
+            <button class="noticia-action-btn" onclick="toggleComment(this)">💬 Comentar</button>
+          </div>
+          <div class="comment-box"><textarea class="comment-input" rows="2" placeholder="O teu comentário..."></textarea><button class="comment-submit" onclick="submitComment(this)">PUBLICAR</button><div class="comments-list"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GRELHA: Greve silenciosa 1719 + Reforma Laboral 2026 -->
+    <div class="noticias-grid-2">
+      <div class="noticia-card">
+        <div class="noticia-img" style="background:linear-gradient(135deg,#0a1a0a,#1a3a1a);">✋<span class="noticia-tag">Greve · 1719</span></div>
+        <div class="noticia-body">
+          <p class="noticia-date">1719 · Estremadura, Portugal · Memorial do Convento</p>
+          <h3 class="noticia-title">"Não somos pedras" — a greve silenciosa dos canteiros de Mafra</h3>
+          <p class="noticia-text">Centenas de canteiros recusaram avançar para o estaleiro. Sem sindicatos, sem lei laboral, sem proteção. O seu único instrumento era o corpo parado. Foram substituídos no mesmo dia.<br><br><em>O Art. 23.º da DUDH garante o direito à greve — em 1719, era punido com prisão e trabalho dobrado.</em></p>
+          <div class="noticia-actions">
+            <button class="noticia-action-btn" onclick="likeNoticia(this,'1.8K')">♥ 1.8K</button>
+            <button class="noticia-action-btn" onclick="toggleComment(this)">💬 Comentar</button>
+          </div>
+          <div class="comment-box"><textarea class="comment-input" rows="2" placeholder="O teu comentário..."></textarea><button class="comment-submit" onclick="submitComment(this)">PUBLICAR</button><div class="comments-list"></div></div>
+        </div>
+      </div>
+      <div class="noticia-card">
+        <div class="noticia-img" style="background:linear-gradient(135deg,#0a0a1a,#151528);">⚖️<span class="noticia-tag">Reforma Laboral · 2026</span></div>
+        <div class="noticia-body">
+          <p class="noticia-date">mar. 2026 · Lisboa · ECO / Sage</p>
+          <h3 class="noticia-title">Governo propõe reforma do Código do Trabalho — sindicatos denunciam "retrocesso"</h3>
+          <p class="noticia-text">O pacote "Trabalho XXI" propõe rever mais de cem artigos do Código do Trabalho. A CGTP classificou as propostas como "retrocesso" e alerta que mais de um milhão de trabalhadores vivem em situação precária.<br><br><em>A história lembra: em 1717, a lei era o rei. Em 2026, a lei ainda está em disputa.</em></p>
+          <div style="margin-top:0.5rem;padding:0.4rem 0.6rem;background:rgba(139,26,26,0.12);border-left:2px solid var(--blood);font-family:'Space Mono',monospace;font-size:0.6rem;color:var(--smoke);">Fonte: ECO Sapo, mar. 2026 · Sage Advice, jan. 2026</div>
+          <div class="noticia-actions">
+            <button class="noticia-action-btn" onclick="likeNoticia(this,'4.3K')">♥ 4.3K</button>
+            <button class="noticia-action-btn" onclick="toggleComment(this)">💬 Comentar</button>
+          </div>
+          <div class="comment-box"><textarea class="comment-input" rows="2" placeholder="O teu comentário..."></textarea><button class="comment-submit" onclick="submitComment(this)">PUBLICAR</button><div class="comments-list"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DESTAQUE 2: Passarola 1709 -->
+    <div class="noticia-destaque">
+      <div class="nd-img" style="background:linear-gradient(135deg,#0a0a2a,#1a1a4a);">🛸<span class="noticia-tag">Passarola · 1709</span></div>
+      <div class="nd-body noticia-body">
+        <p class="noticia-date">1709 · Lisboa, Portugal · Memorial do Convento</p>
+        <h3 class="noticia-title">Padre Bartolomeu voa sobre Lisboa — enquanto o povo carregava pedras</h3>
+        <p class="noticia-text">O voo da Passarola foi demonstrado perante a corte em 1709. Mas enquanto a elite aplaudia a inovação, milhares de homens carregavam pedras sem direito ao fruto do seu trabalho.<br><br><em>Baltasar e Blimunda ajudam a construir a Passarola — símbolo da liberdade que nunca tiveram. A máquina voou. Eles ficaram. A inovação era para os poderosos; o esforço pertencia ao povo.</em></p>
+        <div class="noticia-actions" style="margin-top:0.75rem;">
+          <button class="noticia-action-btn" onclick="likeNoticia(this,'3.1K')">♥ 3.1K</button>
+          <button class="noticia-action-btn" onclick="toggleComment(this)">💬 Comentar</button>
+        </div>
+        <div class="comment-box"><textarea class="comment-input" rows="2" placeholder="O teu comentário..."></textarea><button class="comment-submit" onclick="submitComment(this)">PUBLICAR</button><div class="comments-list"></div></div>
+      </div>
+    </div>
+
+    <!-- GRELHA: Inquisição 1724 + Greve Setor Público 2026 -->
+    <div class="noticias-grid-2">
+      <div class="noticia-card">
+        <div class="noticia-img" style="background:linear-gradient(135deg,#1a1010,#2a1818);">✝️<span class="noticia-tag">Inquisição · 1724</span></div>
+        <div class="noticia-body">
+          <p class="noticia-date">1724 · Toledo, Espanha · Memorial do Convento</p>
+          <h3 class="noticia-title">Padre Bartolomeu de Gusmão morre em fuga da Inquisição</h3>
+          <p class="noticia-text">O inventor da Passarola morreu em Toledo em 1724, na miséria e em fuga. O mesmo Estado que usou trabalho forçado para erguer o convento destruiu quem ousou pensar livremente.<br><br><em>A liberdade de pensamento e a liberdade laboral eram igualmente proibidas. Dois crimes, um sistema de opressão.</em></p>
+          <div class="noticia-actions">
+            <button class="noticia-action-btn" onclick="likeNoticia(this,'4.7K')">♥ 4.7K</button>
+            <button class="noticia-action-btn" onclick="toggleComment(this)">💬 Comentar</button>
+          </div>
+          <div class="comment-box"><textarea class="comment-input" rows="2" placeholder="O teu comentário..."></textarea><button class="comment-submit" onclick="submitComment(this)">PUBLICAR</button><div class="comments-list"></div></div>
+        </div>
+      </div>
+      <div class="noticia-card">
+        <div class="noticia-img" style="background:linear-gradient(135deg,#1a1020,#2a1535);">🏛️<span class="noticia-tag">Setor Público · 2026</span></div>
+        <div class="noticia-body">
+          <p class="noticia-date">23 mar. 2026 · Portugal · Expert Zoom / STTS</p>
+          <h3 class="noticia-title">Greve de 24h na Administração Pública — por salários dignos e semana de 35 horas</h3>
+          <p class="noticia-text">A 23 de março de 2026, sindicatos como o STTS, FESINAP e S.TO.P. convocaram uma greve de 24h. As reivindicações incluíam aumentos salariais reais e a transição para a semana de 35 horas.<br><br><em>O direito à greve — Art. 57.º da Constituição Portuguesa — é a diferença entre 1719 e 2026. Mas ainda há quem lute para o preservar.</em></p>
+          <div style="margin-top:0.5rem;padding:0.4rem 0.6rem;background:rgba(139,26,26,0.12);border-left:2px solid var(--blood);font-family:'Space Mono',monospace;font-size:0.6rem;color:var(--smoke);">Fonte: Expert Zoom, mar. 2026 · STTS, mar. 2026</div>
+          <div class="noticia-actions">
+            <button class="noticia-action-btn" onclick="likeNoticia(this,'3.8K')">♥ 3.8K</button>
+            <button class="noticia-action-btn" onclick="toggleComment(this)">💬 Comentar</button>
+          </div>
+          <div class="comment-box"><textarea class="comment-input" rows="2" placeholder="O teu comentário..."></textarea><button class="comment-submit" onclick="submitComment(this)">PUBLICAR</button><div class="comments-list"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GRELHA: Trabalhador morto 1722 + ONU 1948 -->
+    <div class="noticias-grid-2">
+      <div class="noticia-card">
+        <div class="noticia-img" style="background:linear-gradient(135deg,#1a1510,#2a2010);">⚰️<span class="noticia-tag">Tragédia · 1722</span></div>
+        <div class="noticia-body">
+          <p class="noticia-date">1722 · Mafra, Portugal · Memorial do Convento</p>
+          <h3 class="noticia-title">Trabalhador esmagado por pedra — sem nome, sem registo, sem compensação</h3>
+          <p class="noticia-text">Um homem de cerca de 30 anos, natural de Alenquer, morreu esmagado por um bloco de pedra nas obras. Não existe registo oficial. A obra não parou. A família nunca recebeu compensação.<br><br><em>Saramago: "os mortos enterram-se e os vivos continuam a trabalhar." O convento existe. O seu nome, não.</em></p>
+          <div class="noticia-actions">
+            <button class="noticia-action-btn" onclick="likeNoticia(this,'6.2K')">♥ 6.2K</button>
+            <button class="noticia-action-btn" onclick="toggleComment(this)">💬 Comentar</button>
+          </div>
+          <div class="comment-box"><textarea class="comment-input" rows="2" placeholder="O teu comentário..."></textarea><button class="comment-submit" onclick="submitComment(this)">PUBLICAR</button><div class="comments-list"></div></div>
+        </div>
+      </div>
+      <div class="noticia-card">
+        <div class="noticia-img" style="background:linear-gradient(135deg,#0a1510,#1a2a18);">🌍<span class="noticia-tag">ONU · 1948</span></div>
+        <div class="noticia-body">
+          <p class="noticia-date">1948 · Paris, França · ONU</p>
+          <h3 class="noticia-title">ONU proclama: "Todo o ser humano tem direito a trabalho digno e remuneração justa"</h3>
+          <p class="noticia-text">Em 1948, o Artigo 23.º da DUDH consagrou o direito ao trabalho justo e à proteção contra a exploração. Um direito que chegou 218 anos tarde para os construtores de Mafra — e que em 2026 ainda precisa de ser defendido nas ruas de Lisboa.<br><br><em>Da Mafra de 1717 à Lisboa de 2026: trabalho digno continua a ser uma conquista, não uma garantia.</em></p>
+          <div class="noticia-actions">
+            <button class="noticia-action-btn" onclick="likeNoticia(this,'8.9K')">♥ 8.9K</button>
+            <button class="noticia-action-btn" onclick="toggleComment(this)">💬 Comentar</button>
+          </div>
+          <div class="comment-box"><textarea class="comment-input" rows="2" placeholder="O teu comentário..."></textarea><button class="comment-submit" onclick="submitComment(this)">PUBLICAR</button><div class="comments-list"></div></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>
+    <p class="footer-logo">Memorial do Convento</p>
+    <p class="footer-info">Projeto académico — Trabalho de Grupo<br>©2026 — Escola Secundária Marques Castilho<br><br>#PedrasLivres · #TrabalhoDigno · #LiberdadeLaboral</p>
+  </footer>
+</div>
+
+<!-- FONTES -->
+<div id="page-fontes" class="page">
+  <div class="fontes-page-header">
+    <span class="section-eyebrow" style="display:block;margin-bottom:1rem;">Referências Bibliográficas</span>
+    <h2 class="section-title">De onde<br>vem isto.</h2>
+    <p style="font-family:'Crimson Pro',serif;font-style:italic;color:var(--smoke);font-size:1.1rem;max-width:550px;margin:0 auto;line-height:1.7;">Todas as fontes consultadas para a elaboração deste projeto académico, por ordem alfabética.</p>
+  </div>
+  <div class="fontes-page-body">
+    <div class="fonte-item">
+      <p class="fonte-tipo">Inteligência Artificial</p>
+      <p class="fonte-titulo">ANTHROPIC. Claude</p>
+      <p class="fonte-desc">Em linha. 2026. Consult. 5 maio 2026.<br>Disponível em: <a href="https://claude.ai/new" target="_blank" rel="noopener">https://claude.ai/new</a></p>
+    </div>
+    <div class="fonte-item">
+      <p class="fonte-tipo">Imprensa Digital</p>
+      <p class="fonte-titulo">DIÁRIO DE NOTÍCIAS. DN: Notícias de Portugal e do Mundo</p>
+      <p class="fonte-desc">Em linha. Lisboa: Global Media Group, 2026. Consult. 5 maio 2026.<br>Disponível em: <a href="https://www.dn.pt/" target="_blank" rel="noopener">https://www.dn.pt/</a></p>
+    </div>
+    <div class="fonte-item">
+      <p class="fonte-tipo">Inteligência Artificial</p>
+      <p class="fonte-titulo">GOOGLE. Gemini</p>
+      <p class="fonte-desc">Em linha. 2026. Consult. 5 maio 2026.<br>Disponível em: <a href="https://gemini.google.com/" target="_blank" rel="noopener">https://gemini.google.com/</a></p>
+    </div>
+    <div class="fonte-item">
+      <p class="fonte-tipo">Direito Internacional</p>
+      <p class="fonte-titulo">ONU — Organização das Nações Unidas. Declaração Universal dos Direitos Humanos</p>
+      <p class="fonte-desc">Paris, 1948. Artigo 23.º: direito ao trabalho, à livre escolha do emprego, a condições justas e a remuneração equitativa. Artigo 4.º: proibição da escravatura e do trabalho forçado.</p>
+    </div>
+    <div class="fonte-item">
+      <p class="fonte-tipo">Contexto Laboral</p>
+      <p class="fonte-titulo">OIT — Organização Internacional do Trabalho</p>
+      <p class="fonte-desc">Define trabalho forçado como toda a forma de trabalho exigido sob ameaça de penalidade e para o qual não se tenha oferecido voluntariamente. Convenção n.º 29 (1930) e n.º 105 (1957).</p>
+    </div>
+    <div class="fonte-item">
+      <p class="fonte-tipo">Figura Histórica</p>
+      <p class="fonte-titulo">Padre Bartolomeu Lourenço de Gusmão (1685–1724)</p>
+      <p class="fonte-desc">Inventor da Passarola, perseguido pela Inquisição. Morreu em fuga em Toledo. Personagem central do <em>Memorial do Convento</em> de Saramago. Registos históricos do século XVIII.</p>
+    </div>
+    <div class="fonte-item">
+      <p class="fonte-tipo">Fonte Histórica</p>
+      <p class="fonte-titulo">Registos das Obras Reais de Mafra — século XVIII</p>
+      <p class="fonte-desc">Documentos sobre o recrutamento compulsório de trabalhadores para as obras do Convento de Mafra sob o reinado de D. João V (1706–1750).</p>
+    </div>
+    <div class="fonte-item">
+      <p class="fonte-tipo">Obra Literária</p>
+      <p class="fonte-titulo">SARAMAGO, José. Memorial do Convento</p>
+      <p class="fonte-desc">Lisboa: Editorial Caminho, 1982. Romance histórico base deste projeto. Descreve a construção do Convento de Mafra com foco no povo anónimo e na exploração laboral do século XVIII.</p>
+    </div>
+    <div class="fonte-item">
+      <p class="fonte-tipo">Artigo de Opinião</p>
+      <p class="fonte-titulo">SOUSA, Pedro. Trabalhar para viver: o conceito de trabalho digno</p>
+      <p class="fonte-desc">Em linha. <em>Público.</em> 1 maio 2026. Consult. 5 maio 2026.<br>Disponível em: <a href="https://www.publico.pt/2026/05/01/p3/cronica/trabalhar-viver-conceito-trabalho-digno-2173108" target="_blank" rel="noopener">https://www.publico.pt/2026/05/01/p3/cronica/...</a></p>
+    </div>
+  </div>
+  <footer>
+    <p class="footer-logo">Memorial do Convento</p>
+    <p class="footer-info">Projeto académico — Trabalho de Grupo<br>©2026 — Escola Secundária Marques Castilho<br><br>#PedrasLivres · #TrabalhoDigno · #LiberdadeLaboral</p>
+  </footer>
+</div>
+
+<!-- SOBRE -->
+<div id="page-sobre" class="page">
+  <div class="sobre-page-header">
+    <span class="section-eyebrow" style="display:block;margin-bottom:1rem;">O Projeto</span>
+    <h2 class="section-title">Quem fez<br>isto.</h2>
+    <p style="font-family:'Crimson Pro',serif;font-style:italic;color:var(--smoke);font-size:1.1rem;max-width:550px;margin:0 auto;line-height:1.7;">Como os construtores de Mafra, cada membro desta equipa trouxe o seu trabalho para erguer algo maior.</p>
+  </div>
+  <div class="sobre-page-body">
+
+    <div class="sobre-projeto">
+      <p>O <strong>#PedrasLivres</strong> é um projeto académico desenvolvido no âmbito do estudo do romance <strong><em>Memorial do Convento</em></strong> de José Saramago (1982). O objetivo é conectar a exploração laboral do século XVIII — vivida pelos construtores anónimos do Convento de Mafra — com os direitos laborais consagrados na Declaração Universal dos Direitos Humanos e com a realidade laboral de 2026 em Portugal.</p>
+    </div>
+
+    <span class="section-eyebrow" style="display:block;margin-bottom:1.5rem;">Equipa</span>
+
+    <div class="equipa-grid">
+      <div class="membro-card">
+        <div class="membro-avatar">ME</div>
+        <p class="membro-nome">Maria Eduarda</p>
+        <p class="membro-papel">Desenvolvimento do Website · Pesquisa</p>
+        <p class="membro-desc">Responsável pela conceção visual e técnica do website, estrutura de páginas, CSS e interatividade. Garantiu que a estética do projeto comunicasse a gravidade histórica do tema.</p>
+      </div>
+      <div class="membro-card">
+        <div class="membro-avatar">GP</div>
+        <p class="membro-nome">Gonçalo Pires</p>
+        <p class="membro-papel">Pesquisa · Organização</p>
+        <p class="membro-desc">Responsável pela pesquisa de conteúdos históricos e laborais, e pela organização editorial do projeto — estrutura das secções, linha cronológica e coerência temática.</p>
+      </div>
+      <div class="membro-card">
+        <div class="membro-avatar">DB</div>
+        <p class="membro-nome">Diego Bastos</p>
+        <p class="membro-papel">Desenvolvimento do Website · Fontes</p>
+        <p class="membro-desc">Co-responsável pelo desenvolvimento técnico do website. Compilou e formatou as referências bibliográficas utilizadas no projeto, assegurando rigor académico.</p>
+      </div>
+      <div class="membro-card">
+        <div class="membro-avatar">LF</div>
+        <p class="membro-nome">Liliana Figueiredo</p>
+        <p class="membro-papel">Pesquisa de Informação</p>
+        <p class="membro-desc">Responsável pela recolha e verificação de informação sobre direitos laborais, notícias de 2026 e contexto histórico das obras de Mafra. Base de toda a informação do projeto.</p>
+      </div>
+    </div>
+
+    <div class="escola-box">
+      <span class="section-eyebrow">Instituição</span>
+      <p class="escola-nome">Escola Secundária Marques Castilho</p>
+      <p class="escola-ano">Projeto académico — Trabalho de Grupo · © 2026</p>
+    </div>
+
+  </div>
+  <footer>
+    <p class="footer-logo">Memorial do Convento</p>
+    <p class="footer-info">Projeto académico — Trabalho de Grupo<br>©2026 — Escola Secundária Marques Castilho<br><br>#PedrasLivres · #TrabalhoDigno · #LiberdadeLaboral</p>
+  </footer>
+</div>
+
+<script>
+  function showPage(name) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-links button').forEach(b => b.classList.remove('active'));
+    document.getElementById('page-' + name).classList.add('active');
+    document.getElementById('nav-' + name).classList.add('active');
+    window.scrollTo(0, 0);
+    if (name === 'inicio') { counterDone = false; initCounter(); }
+    if (name === 'peticao') renderSignatures();
+  }
+
+  document.getElementById('stones-grid').innerHTML = Array.from({length:400}).map(()=>'<div class="stone-cell"></div>').join('');
+
+  let counterDone = false;
+  function initCounter() {
+    const section = document.getElementById('counter-section');
+    if (!section) return;
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting && !counterDone) {
+          counterDone = true;
+          let current = 0;
+          const target = 40000;
+          const step = target / (2000 / 16);
+          const timer = setInterval(() => {
+            current = Math.min(current + step, target);
+            document.getElementById('counter').textContent = Math.floor(current).toLocaleString('pt-PT');
+            if (current >= target) clearInterval(timer);
+          }, 16);
+        }
+      });
+    }, { threshold: 0.5 });
+    obs.observe(section);
+  }
+  initCounter();
+
+  const tlItems = document.querySelectorAll('.timeline-item');
+  const tlObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.2, rootMargin: '0px 0px -50px 0px' });
+  tlItems.forEach(i => tlObs.observe(i));
+
+  function likePost(btn, count) {
+    btn.classList.toggle('liked');
+    btn.textContent = btn.classList.contains('liked') ? '♥ ' + count : '♥ ' + (parseFloat(count) - 0.1).toFixed(1) + 'K';
+  }
+  function likeNoticia(btn, count) {
+    btn.classList.toggle('liked');
+    btn.textContent = btn.classList.contains('liked') ? '♥ ' + count : '♥ ' + (parseFloat(count) - 0.1).toFixed(1) + 'K';
+  }
+
+  function toggleComment(btn) {
+    const box = btn.closest('.noticia-body').querySelector('.comment-box');
+    box.classList.toggle('open');
+  }
+  function submitComment(btn) {
+    const box = btn.closest('.comment-box');
+    const input = box.querySelector('.comment-input');
+    const text = input.value.trim();
+    if (!text) return;
+    const list = box.querySelector('.comments-list');
+    const item = document.createElement('div');
+    item.className = 'comment-item';
+    const now = new Date().toLocaleTimeString('pt-PT', {hour:'2-digit', minute:'2-digit'});
+    item.innerHTML = '<strong>Anónimo · ' + now + '</strong><br>' + text;
+    list.appendChild(item);
+    input.value = '';
+  }
+
+  const fixedSignatures = [
+    { name: 'José Silva', city: 'Mafra', time: 'há 3 min' },
+    { name: 'Bartolomeu Nogueira', city: 'Lisboa', time: 'há 7 min' },
+    { name: 'Pedro Carvalho', city: 'Mafra', time: 'há 12 min' },
+    { name: 'Vicente Santos', city: 'Porto', time: 'há 18 min' },
+    { name: 'Bento Pereira', city: 'Mafra', time: 'há 22 min' },
+    { name: 'Bernardo Lima', city: 'Coimbra', time: 'há 28 min' },
+    { name: 'Caetano Alves', city: 'Mafra', time: 'há 35 min' },
+    { name: 'Alcino Rodrigues', city: 'Braga', time: 'há 41 min' },
+    { name: 'Brás Costa', city: 'Mafra', time: 'há 48 min' },
+    { name: 'Cristóvão Martins', city: 'Setúbal', time: 'há 55 min' },
+    { name: 'Daniel Jesus', city: 'Mafra', time: 'há 1h' },
+    { name: 'Egas Sousa', city: 'Évora', time: 'há 1h 10min' },
+    { name: 'Firmino Oliveira', city: 'Mafra', time: 'há 1h 20min' },
+    { name: 'Geraldo Almeida', city: 'Faro', time: 'há 1h 30min' },
+    { name: 'Horácio Ribeiro', city: 'Mafra', time: 'há 1h 40min' },
+    { name: 'Isidro Pinto', city: 'Aveiro', time: 'há 2h' },
+    { name: 'Juvino Teixeira', city: 'Mafra', time: 'há 2h 15min' },
+    { name: 'Luís Moreira', city: 'Leiria', time: 'há 2h 30min' },
+    { name: 'Marcolino Correia', city: 'Mafra', time: 'há 3h' },
+    { name: 'Nicanor Nunes', city: 'Santarém', time: 'há 3h 20min' },
+    { name: 'Onofre Lopes', city: 'Mafra', time: 'há 4h' },
+    { name: 'Paulo Mendes', city: 'Viseu', time: 'há 4h 30min' },
+    { name: 'Quitério Marques', city: 'Mafra', time: 'há 5h' },
+    { name: 'Rufino Silva', city: 'Guarda', time: 'há 5h 30min' },
+    { name: 'Sebastião Nogueira', city: 'Mafra', time: 'há 6h' },
+    { name: 'Tadeu Carvalho', city: 'Beja', time: 'há 6h 30min' },
+    { name: 'Ubaldo Santos', city: 'Mafra', time: 'há 7h' },
+    { name: 'Valério Pereira', city: 'Castelo Branco', time: 'há 7h 30min' },
+    { name: 'Xavier Lima', city: 'Mafra', time: 'há 8h' },
+    { name: 'Zacarias Alves', city: 'Portalegre', time: 'há 8h 30min' },
+  ];
+
+  let savedSignatures = [];
+  try { savedSignatures = JSON.parse(localStorage.getItem('pedraslivres_signatures') || '[]'); } catch(e){}
+  let signerCount = 7214 + savedSignatures.length;
+
+  function createSigEl(name, city, time) {
+    const sig = document.createElement('div');
+    sig.className = 'sig-item';
+    sig.innerHTML = '<span class="sig-name">' + name + '</span><span class="sig-meta">' + city + ' · ' + time + '</span>';
+    return sig;
+  }
+
+  function renderSignatures() {
+    const list = document.getElementById('signatures-list');
+    if (!list) return;
+    list.innerHTML = '';
+    savedSignatures.forEach(s => list.appendChild(createSigEl(s.name, s.city, s.time)));
+    fixedSignatures.forEach(s => list.appendChild(createSigEl(s.name, s.city, s.time)));
+    const el = document.getElementById('signer-count');
+    if (el) el.textContent = signerCount.toLocaleString('pt-PT');
+  }
+
+  function signPetition() {
+    const name = document.getElementById('sign-name').value.trim();
+    const city = document.getElementById('sign-city').value.trim() || 'Portugal';
+    if (!name) {
+      const inp = document.getElementById('sign-name');
+      inp.style.borderColor = 'var(--blood)';
+      setTimeout(() => inp.style.borderColor = '#444', 2000);
+      return;
+    }
+    const time = new Date().toLocaleTimeString('pt-PT', {hour:'2-digit', minute:'2-digit'});
+    savedSignatures.unshift({ name, city, time });
+    try { localStorage.setItem('pedraslivres_signatures', JSON.stringify(savedSignatures)); } catch(e){}
+    signerCount++;
+    document.getElementById('sign-name').value = '';
+    document.getElementById('sign-city').value = '';
+    renderSignatures();
+  }
+</script>
+</body>
+</html>
